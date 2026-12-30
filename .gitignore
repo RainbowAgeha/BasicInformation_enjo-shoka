@@ -1,0 +1,5 @@
+# 公開しないもの
+.claude/
+data/pdf/
+*.zip
+Thumbs.db

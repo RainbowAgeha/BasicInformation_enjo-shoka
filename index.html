@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>炎上消火 ― 基本情報 札合わせ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- タイトル -->
+  <section id="s-title" class="screen active">
+    <div class="title-box">
+      <div class="logo">🧯</div>
+      <h1>炎上消火</h1>
+      <p class="sub">キーワードで現場を救え</p>
+      <p class="lead">現場では今日も案件が燃えている。<br>手札のキーワードを正しい案件に当てて消火し、役を作って先に <b id="target-label"></b> 点を取れ。</p>
+      <div id="title-stats" class="stat-row"></div>
+      <div class="pool">
+        <div class="pool-head">相手の強さ</div>
+        <div id="level-chips" class="chips"></div>
+      </div>
+      <div class="btn-col">
+        <button id="btn-start" class="btn primary big">コンピュータと対戦</button>
+        <button id="btn-net" class="btn big">ネット対戦（合言葉）</button>
+        <button id="btn-book" class="btn">案件ファイル</button>
+      </div>
+      <details class="howto">
+        <summary>遊び方と役</summary>
+        <ul>
+          <li>場には「炎上案件」（現場の困りごと）が8件。手札はキーワード7枚です。</li>
+          <li>自分の番では、<b>キーワードを1枚選び、それで解決できると思う案件に当てます。</b></li>
+          <li>合っていれば<b>消火成功</b>で、その案件を獲得。違っていれば<b>延焼</b>して案件の🔥が1つ増え、キーワードは山に戻ります。</li>
+          <li>合うキーワードが手札にないときは、1枚を引き直して番を終えます。自分の番は60秒で、時間内に出せないとパスになります。</li>
+          <li>「💡 ヒント」を押すと、いま出せる手札が光ります。使えるのは1局に2回までです。</li>
+          <li><b>ネット対戦</b>は、2人で同じ合言葉を入れます。1人が「部屋を作る」、もう1人が「部屋に入る」を押すと始まります。</li>
+          <li>毎局、3組の<b>特定役</b>が選ばれます。対象の案件には同じ色の帯が付き、同じ帯を3件そろえると役になります。</li>
+          <li>獲得した案件で役ができたら、「上がる」（得点して局を終える）か「こいこい」（続行してさらに高い点を狙う）を選びます。こいこいの後に相手に上がられると、相手の得点が2倍になります。</li>
+        </ul>
+        <table class="yaku-table" id="yaku-table"></table>
+      </details>
+      <p class="credit">案件とキーワードは、独立行政法人 情報処理推進機構（IPA）基本情報技術者試験の過去問題<br>
+        （平成29年度春期〜令和元年度秋期 午前／令和5〜8年度 公開問題 科目A）に出題された用語をもとに作成しています。<br>
+        「案件ファイル」から、元になった過去問題（原文のまま）を参照できます。</p>
+    </div>
+  </section>
+
+  <!-- 対戦 -->
+  <section id="s-game" class="screen">
+    <header class="topbar">
+      <div id="score" class="score"></div>
+      <span class="top-btns"><button id="btn-help" class="btn tiny">❓ 遊び方</button> <button id="btn-quit" class="btn tiny">やめる</button></span>
+    </header>
+
+    <div class="side cpu">
+      <div class="side-head"><span class="who"><span id="opp-label"></span><span id="koi-cpu" class="koi-flag" hidden>こいこい中</span></span><span id="cpu-hand" class="backs"></span></div>
+      <div id="cpu-cap" class="cap"></div>
+    </div>
+
+    <div class="table">
+      <div class="table-head">
+        <span>🔥 場の炎上案件</span>
+        <span class="head-right"><span id="timer" class="timer" hidden></span> <span id="stock" class="badge"></span></span>
+      </div>
+      <div id="sets" class="sets"></div>
+      <div id="steps" class="steps"></div>
+      <div id="field" class="cards"></div>
+      <div id="msg" class="msg"></div>
+    </div>
+
+    <div class="side me">
+      <div class="side-head"><span class="who">🧑‍🚒 あなた<span id="koi-me" class="koi-flag" hidden>こいこい中</span></span></div>
+      <div class="hand-head">消火した案件</div>
+      <div id="my-cap" class="cap"></div>
+      <div class="hand-head">役の進み具合</div>
+      <div id="my-yaku" class="progress"></div>
+      <div class="hand-head">手札（キーワード）</div>
+      <div id="hand" class="khand"></div>
+    </div>
+  </section>
+
+  <!-- 案件ファイル(図鑑) -->
+  <section id="s-book" class="screen">
+    <header class="topbar">
+      <button id="btn-book-back" class="btn tiny">← 戻る</button>
+      <b>案件ファイル</b>
+      <span id="book-count" class="muted"></span>
+    </header>
+    <div class="filters">
+      <select id="f-field"></select>
+      <select id="f-state">
+        <option value="">すべて</option>
+        <option value="found">解決済み</option>
+        <option value="new">未解決</option>
+      </select>
+      <input id="f-text" type="search" placeholder="検索">
+    </div>
+    <p class="muted small">対戦で解決した案件は、キーワードが記録されます。解決済みの案件を押すと、その用語が出題された過去問を見られます。</p>
+    <div id="book-grid" class="book-grid"></div>
+  </section>
+</div>
+
+<!-- 過去問の参照 -->
+<div id="q-modal" class="modal" hidden>
+  <div class="q-box">
+    <div class="q-head">
+      <span id="q-tag" class="tag"></span>
+      <span id="q-title" class="q-title"></span>
+      <button id="q-close" class="btn tiny">閉じる</button>
+    </div>
+    <div class="q-body"><img id="q-img" alt="問題"></div>
+    <div class="q-foot">
+      <div id="q-src" class="q-src"></div>
+      <div id="q-result" class="q-result"></div>
+      <div id="q-choices" class="choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ネット対戦の受付 -->
+<div id="net-modal" class="modal" hidden>
+  <div class="dlg-box">
+    <h2>ネット対戦</h2>
+    <p class="muted small">2人で同じ合言葉を入れます。先に1人が「部屋を作る」を押し、そのあと もう1人が「部屋に入る」を押してください。</p>
+    <input id="net-code" class="net-code" maxlength="20" placeholder="合言葉（例：かつおぶし）" autocomplete="off">
+    <div class="dlg-btns">
+      <button id="net-host" class="btn primary">部屋を作る</button>
+      <button id="net-join" class="btn">部屋に入る</button>
+    </div>
+    <p id="net-status" class="net-status"></p>
+    <div class="dlg-btns"><button id="net-cancel" class="btn tiny">閉じる</button></div>
+  </div>
+</div>
+
+<!-- 汎用ダイアログ -->
+<div id="dlg" class="modal" hidden>
+  <div class="dlg-box">
+    <h2 id="dlg-title"></h2>
+    <div id="dlg-body"></div>
+    <div id="dlg-btns" class="dlg-btns"></div>
+  </div>
+</div>
+
+<script src="data/questions.js"></script>
+<script src="data/pairs.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
