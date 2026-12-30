@@ -76,7 +76,7 @@
   // 見た目の切り替え。href は index.html の <link id="theme-css"> に入るスタイルシート。
   const THEMES = [
     { id: 'washi', name: '和紙', href: 'style.css' },
-    { id: 'night', name: '夜（以前のデザイン）', href: 'theme-night.css' },
+    { id: 'night', name: '夜', href: 'theme-night.css' },
   ];
   function applyTheme() {
     const t = THEMES.find((x) => x.id === save.theme) || THEMES[0];
@@ -295,6 +295,7 @@
         lobby = null; netBusy(false);
         $('#net-modal').hidden = true;
         net = n;
+        if (host) window.track('net_match_established');   // 計測: ネット対戦の成立(部屋を作った側だけが送り、1対戦を1回と数える)
         playMatch();
       });
     };
@@ -780,6 +781,8 @@
 
   async function playMatch() {
     const guest = net && !net.host;
+    // 計測: 対戦の開始(ネット対戦は2人それぞれの画面で1回ずつ数えられる)
+    window.track('match_start', net ? { mode: 'net' } : { mode: 'cpu', level: LEVELS[save.level].name });
     const g = G = { score: [0, 0], round: 1, first: guest ? 1 : 0 };   // ネット対戦は部屋を作った側が先手
     show('s-game');
     if (!net) {
