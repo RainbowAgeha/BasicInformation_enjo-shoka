@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>炎上消火 ― 基本情報 札合わせ</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css" id="theme-css">
+<script>
+  // 前回選んだデザインを、画面が描かれる前に当てる
+  try {
+    if ((JSON.parse(localStorage.getItem('enjo-shoka.v2') || '{}')).theme === 'night') {
+      document.getElementById('theme-css').setAttribute('href', 'theme-night.css');
+    }
+  } catch (e) {}
+</script>
 </head>
 <body>
 <div id="app">
@@ -21,6 +29,10 @@
         <div class="pool-head">相手の強さ</div>
         <div id="level-chips" class="chips"></div>
       </div>
+      <div class="pool">
+        <div class="pool-head">デザイン</div>
+        <div id="theme-chips" class="chips"></div>
+      </div>
       <div class="btn-col">
         <button id="btn-start" class="btn primary big">コンピュータと対戦</button>
         <button id="btn-net" class="btn big">ネット対戦（合言葉）</button>
@@ -34,7 +46,7 @@
           <li>合っていれば<b>消火成功</b>で、その案件を獲得。違っていれば<b>延焼</b>して案件の火の印<i class="hi"></i>が1つ増え、キーワードは山に戻ります。</li>
           <li>合うキーワードが手札にないときは、1枚を引き直して番を終えます。自分の番は60秒で、時間内に出せないとパスになります。</li>
           <li>「ヒント」を押すと、いま出せる手札が光ります。使えるのは1局に2回までです。</li>
-          <li><b>ネット対戦</b>は、2人で同じ合言葉を入れます。1人が「部屋を作る」、もう1人が「部屋に入る」を押すと始まります。</li>
+          <li><b>ネット対戦</b>は、2人で同じ合言葉を入れます。1人が「部屋を作る」、もう1人が「部屋に入る」を押すと始まります。途中で降参したり退出したりすると、相手の勝ちになります。</li>
           <li>毎局、3組の<b>特定役</b>が選ばれます。対象の案件には同じ色の帯が付き、同じ帯を3件そろえると役になります。</li>
           <li>獲得した案件で役ができたら、「上がる」（得点して局を終える）か「こいこい」（続行してさらに高い点を狙う）を選びます。こいこいの後に相手に上がられると、相手の得点が2倍になります。</li>
         </ul>

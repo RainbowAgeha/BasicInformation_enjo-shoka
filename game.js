@@ -22,16 +22,16 @@
   const MAX_PER_FIELD = 4;      // 1局に入る同じ分野の案件の上限
   const RANKS = [3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2]; // 残りは小(1)
   const FIELDS = {
-    K: { name: '基礎理論', color: '#6b5b95', cat: 'T' },
-    H: { name: 'ハードウェア', color: '#3d6a9c', cat: 'T' },
-    Y: { name: 'システム', color: '#2b8388', cat: 'T' },
-    D: { name: 'データベース', color: '#3c8a5c', cat: 'T' },
-    N: { name: 'ネットワーク', color: '#73882c', cat: 'T' },
-    C: { name: 'セキュリティ', color: '#b0841a', cat: 'T' },
-    V: { name: '開発技術', color: '#bf6628', cat: 'T' },
-    M: { name: 'マネジメント', color: '#b0463d', cat: 'M' },
-    G: { name: '経営戦略', color: '#a1477b', cat: 'S' },
-    L: { name: '企業と法務', color: '#786853', cat: 'S' },
+    K: { name: '基礎理論', color: 'var(--f-K)', cat: 'T' },
+    H: { name: 'ハードウェア', color: 'var(--f-H)', cat: 'T' },
+    Y: { name: 'システム', color: 'var(--f-Y)', cat: 'T' },
+    D: { name: 'データベース', color: 'var(--f-D)', cat: 'T' },
+    N: { name: 'ネットワーク', color: 'var(--f-N)', cat: 'T' },
+    C: { name: 'セキュリティ', color: 'var(--f-C)', cat: 'T' },
+    V: { name: '開発技術', color: 'var(--f-V)', cat: 'T' },
+    M: { name: 'マネジメント', color: 'var(--f-M)', cat: 'M' },
+    G: { name: '経営戦略', color: 'var(--f-G)', cat: 'S' },
+    L: { name: '企業と法務', color: 'var(--f-L)', cat: 'S' },
   };
   const FKEYS = Object.keys(FIELDS);
   const LEVELS = [
@@ -52,7 +52,7 @@
   // ks は data/pairs.js のキーワード(k)。1つのキーワードは1つの組にだけ入れること。
   const SET_COUNT = 3, SET_SIZE = 5, SET_NEED = 3;
   const SET_PTS = [5, 7, 10];                       // 3件・4件・5件そろえたときの点
-  const RIBBONS = ['#b3262b', '#1f4e8c', '#6a3d8f']; // 帯の色(紅・藍・紫)
+  const RIBBONS = ['var(--rb-0)', 'var(--rb-1)', 'var(--rb-2)']; // 帯の色(紅・藍・紫)
   const SETS = [
     { name: '攻めの手口', ks: ['SQLインジェクション', 'ドライブバイダウンロード', 'DNSキャッシュポイズニング', 'パスワードリスト攻撃', 'ブルートフォース攻撃', 'ディレクトリトラバーサル', 'SEOポイズニング', 'バックドア'] },
     { name: '守りの盾', ks: ['WAF', '2要素認証', 'CSIRT', 'SIEM', 'ハニーポット', 'CAPTCHA', 'ディジタル署名', 'SPF', 'セキュアブート'] },
@@ -72,7 +72,17 @@
 
   // ---- セーブデータ ----
   const KEY = 'enjo-shoka.v2';
-  const save = { kw: {}, wins: 0, losses: 0, level: 1, seenHelp: false };
+  const save = { kw: {}, wins: 0, losses: 0, level: 1, seenHelp: false, theme: 'washi' };
+  // 見た目の切り替え。href は index.html の <link id="theme-css"> に入るスタイルシート。
+  const THEMES = [
+    { id: 'washi', name: '和紙', href: 'style.css' },
+    { id: 'night', name: '夜（以前のデザイン）', href: 'theme-night.css' },
+  ];
+  function applyTheme() {
+    const t = THEMES.find((x) => x.id === save.theme) || THEMES[0];
+    const link = document.getElementById('theme-css');
+    if (link.getAttribute('href') !== t.href) link.setAttribute('href', t.href);
+  }
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 保存なしで続行 */ }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 無視 */ } };
   function record(pair, ok) {
@@ -216,9 +226,17 @@
       send: (m) => { try { conn.send(m); } catch (e) { /* 切断時は close 側で処理 */ } },
       recv: (t) => new Promise((res) => { if (q[t] && q[t].length) res(q[t].shift()); else (w[t] = w[t] || []).push(res); }),
     };
+    // 生存確認: 3秒ごとに合図を送り、15秒なにも届かなければ相手は退出したとみなす
+    n.last = Date.now();
+    n.beat = setInterval(() => {
+      if (net !== n) { if (!lobby || lobby !== peer) clearInterval(n.beat); return; }
+      n.send({ t: 'ping' });
+      if (Date.now() - n.last > 15000) netLost('相手からの応答がなくなりました。');
+    }, 3000);
     conn.on('data', (m) => {
-      if (!m || typeof m.t !== 'string') return;
-      if (m.t === 'bye') { if (net === n) netLost('相手が対戦をやめました。'); return; }
+      n.last = Date.now();
+      if (!m || typeof m.t !== 'string' || m.t === 'ping') return;
+      if (m.t === 'bye') { if (net === n) netLost(m.left ? '相手が対戦から退出しました。' : '相手が降参しました。'); return; }
       if (w[m.t] && w[m.t].length) w[m.t].shift()(m); else (q[m.t] = q[m.t] || []).push(m);
     });
     conn.on('close', () => { if (net === n) netLost('相手との接続が切れました。'); });
@@ -227,14 +245,25 @@
   function netClose() {   // 自分からやめる
     if (!net) return;
     const n = net; net = null;
+    clearInterval(n.beat);
     n.send({ t: 'bye' });
     setTimeout(() => { try { n.peer.destroy(); } catch (e) { /* 無視 */ } }, 400);
   }
+  // ページを閉じる・再読み込みするときは、相手に退出を知らせる
+  window.addEventListener('pagehide', () => { if (net) net.send({ t: 'bye', left: true }); });
   function netLost(msg) {  // 相手がいなくなった
     const n = net; net = null;
+    clearInterval(n.beat);
     try { n.peer.destroy(); } catch (e) { /* 無視 */ }
+    if (!G || G.over) return;   // 決着がついた後の切断は何もしない
+    // 対戦の途中で相手がいなくなったら、こちらの勝ち
+    const sc = G.score.slice();
     G = null; pending = null; stopTimer();
-    dialog('対戦終了', '<p>' + esc(msg) + '</p>', ['タイトルへ']).then(() => { renderTitle(); show('s-title'); });
+    save.wins++; persist();
+    document.querySelectorAll('.banner, .flypts').forEach((el) => el.remove());
+    dialog('勝利！ 相手の途中退出', `<p>${esc(msg)}</p><p><b>あなたの勝ちです。</b></p>
+      <p class="muted small">退出時の得点 ${sc[0]} 対 ${sc[1]} ／ 通算 ${save.wins}勝 ${save.losses}敗</p>`, ['タイトルへ'])
+      .then(() => { renderTitle(); show('s-title'); });
   }
 
   const loadPeer = () => new Promise((res, rej) => {
@@ -485,6 +514,7 @@
     $('#score').innerHTML = `<span>第${G.round}局</span>
       <span class="pt" id="pt0">あなた <b>${G.score[0]}</b> / ${TARGET}</span>
       <span class="pt" id="pt1">相手 <b>${G.score[1]}</b> / ${TARGET}</span>`;
+    $('#btn-quit').textContent = net ? '降参する' : 'やめる';
     $('#opp-label').textContent = net ? '相手（ネット対戦）' : '相手（' + LEVELS[save.level].name + '）';
     $('#cpu-hand').textContent = '手札 ' + R.hand[1].length + '枚';
     $('#stock').textContent = `これから起きる案件 ${R.cstock.length}件`;
@@ -801,6 +831,7 @@
         await addPoints(winner, pts);
         if (g !== G) return;
         if (over) {
+          G.over = true;
           if (winner === 0) save.wins++; else save.losses++;
           persist();
           const i = await dialog(winner === 0 ? '勝利！ 現場は鎮火しました' : '敗北… 現場はまだ燃えている',
@@ -817,8 +848,12 @@
   }
 
   $('#btn-quit').addEventListener('click', async () => {
-    const i = await dialog('対戦をやめますか？', '<p>この対戦の途中経過は残りません。</p>', ['つづける', 'やめる']);
-    if (i === 1 && G) { netClose(); G = null; pending = null; stopTimer(); renderTitle(); show('s-title'); }
+    const i = net
+      ? await dialog('降参しますか？', '<p>降参すると、この対戦は<b>相手の勝ち</b>になります。</p>', ['つづける', '降参する'])
+      : await dialog('対戦をやめますか？', '<p>この対戦の途中経過は残りません。</p>', ['つづける', 'やめる']);
+    if (i === 1 && G) {
+      if (net && !G.over) { save.losses++; persist(); }   // ネット対戦の途中退出は負け
+      netClose(); G = null; pending = null; stopTimer(); renderTitle(); show('s-title'); }
   });
 
   // ---- タイトル ----
@@ -832,6 +867,7 @@
       <div class="stat"><b>${found} / ${PAIRS.length}</b><span>解決したことのある案件</span></div>
       <div class="stat"><b>${a ? Math.round((c / a) * 100) + '%' : '―'}</b><span>消火成功率</span></div>`;
     $('#level-chips').innerHTML = LEVELS.map((l, i) => `<button class="chip ${i === save.level ? 'on' : ''}" data-i="${i}">${l.name}</button>`).join('');
+    $('#theme-chips').innerHTML = THEMES.map((t) => `<button class="chip ${t.id === save.theme ? 'on' : ''}" data-id="${t.id}">${t.name}</button>`).join('');
     $('#target-label').textContent = TARGET;
     $('#yaku-table').innerHTML = '<tr><th>役</th><th>条件</th><th>点</th></tr>' +
       YAKU_HELP.map((y) => `<tr><td><b>${y[0]}</b></td><td>${y[1]}</td><td>${y[2]}</td></tr>`).join('');
@@ -840,6 +876,11 @@
     const b = e.target.closest('.chip');
     if (!b) return;
     save.level = +b.dataset.i; persist(); renderTitle();
+  });
+  $('#theme-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    save.theme = b.dataset.id; persist(); applyTheme(); renderTitle();
   });
   $('#btn-start').addEventListener('click', () => { playMatch(); });
 
@@ -882,5 +923,6 @@
     if (b && !b.disabled) openQuestion(PAIRS.find((p) => p.k === b.dataset.k));
   });
 
+  applyTheme();
   renderTitle();
 })();

@@ -253,3 +253,11 @@ button.capc:hover { background: #f3ecdb; }
   .banner .b-main { font-size: 1.8rem; }
   .banner.koi .b-main { font-size: 2.6rem; }
 }
+
+/* 分野と帯の色 */
+:root {
+  --f-K: #6b5b95; --f-H: #3d6a9c; --f-Y: #2b8388; --f-D: #3c8a5c; --f-N: #73882c; --f-C: #b0841a; --f-V: #bf6628; --f-M: #b0463d; --f-G: #a1477b; --f-L: #786853;
+  --rb-0: #b3262b; --rb-1: #1f4e8c; --rb-2: #6a3d8f;
+}
+
+.pool + .pool { margin-top: 12px; }
