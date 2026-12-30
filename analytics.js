@@ -6,7 +6,9 @@
   'use strict';
   var GA_ID = 'G-B7Q9QS9ZG5';
 
-  var on = /^G-[A-Z0-9]+$/.test(GA_ID);
+  // 手元での動作確認(localhost や、ファイルを直接開いた場合)は数えない
+  var local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
+  var on = /^G-[A-Z0-9]+$/.test(GA_ID) && !local;
   // ゲーム側から呼ぶ。無効のときは何もしない。
   window.track = function (name, params) {
     if (on) window.gtag('event', name, params || {});

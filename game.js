@@ -779,6 +779,26 @@
     return h + '</div>';
   }
 
+  // ネット対戦: 局の結果を2人とも確認し終えるまで待つ。先に閉じた側には待機の表示を出す。
+  async function waitReady(g) {
+    if (!net) return g === G;
+    const n = net;
+    n.send({ t: 'ready' });
+    let el = null;
+    const tm = setTimeout(() => {
+      if (net !== n || g !== G) return;
+      el = document.createElement('div');
+      el.className = 'banner cpu';
+      el.innerHTML = '<div class="b-main">相手が結果を確認中…</div><div class="b-sub">しばらくお待ちください</div>';
+      document.body.appendChild(el);
+      say('相手が結果を確認しています。しばらくお待ちください…');
+    }, 250);
+    await n.recv('ready');
+    clearTimeout(tm);
+    if (el) el.remove();
+    return g === G;
+  }
+
   async function playMatch() {
     const guest = net && !net.host;
     // 計測: 対戦の開始(ネット対戦は2人それぞれの画面で1回ずつ数えられる)
@@ -814,6 +834,7 @@
       if (winner < 0) {
         say('どちらも上がれないまま、この局は終わりました。');
         await dialog('引き分け', '<p>この局は無得点です。</p>' + lossHtml(), ['次の局へ']);
+        if (!(await waitReady(g))) return;
         G.first = 1 - G.first;
       } else {
         const ys = calcYaku(winner);
@@ -831,6 +852,7 @@
            ` + lossHtml(),
           [over ? '得点を受け取る' : '得点を受け取って次の局へ']);
         if (g !== G) return;
+        if (!(await waitReady(g))) return;
         await addPoints(winner, pts);
         if (g !== G) return;
         if (over) {
