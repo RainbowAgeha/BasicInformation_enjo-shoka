@@ -12,7 +12,7 @@
   <!-- タイトル -->
   <section id="s-title" class="screen active">
     <div class="title-box">
-      <div class="logo">🧯</div>
+      <div class="logo">消</div>
       <h1>炎上消火</h1>
       <p class="sub">キーワードで現場を救え</p>
       <p class="lead">現場では今日も案件が燃えている。<br>手札のキーワードを正しい案件に当てて消火し、役を作って先に <b id="target-label"></b> 点を取れ。</p>
@@ -31,9 +31,9 @@
         <ul>
           <li>場には「炎上案件」（現場の困りごと）が8件。手札はキーワード7枚です。</li>
           <li>自分の番では、<b>キーワードを1枚選び、それで解決できると思う案件に当てます。</b></li>
-          <li>合っていれば<b>消火成功</b>で、その案件を獲得。違っていれば<b>延焼</b>して案件の🔥が1つ増え、キーワードは山に戻ります。</li>
+          <li>合っていれば<b>消火成功</b>で、その案件を獲得。違っていれば<b>延焼</b>して案件の火の印<i class="hi"></i>が1つ増え、キーワードは山に戻ります。</li>
           <li>合うキーワードが手札にないときは、1枚を引き直して番を終えます。自分の番は60秒で、時間内に出せないとパスになります。</li>
-          <li>「💡 ヒント」を押すと、いま出せる手札が光ります。使えるのは1局に2回までです。</li>
+          <li>「ヒント」を押すと、いま出せる手札が光ります。使えるのは1局に2回までです。</li>
           <li><b>ネット対戦</b>は、2人で同じ合言葉を入れます。1人が「部屋を作る」、もう1人が「部屋に入る」を押すと始まります。</li>
           <li>毎局、3組の<b>特定役</b>が選ばれます。対象の案件には同じ色の帯が付き、同じ帯を3件そろえると役になります。</li>
           <li>獲得した案件で役ができたら、「上がる」（得点して局を終える）か「こいこい」（続行してさらに高い点を狙う）を選びます。こいこいの後に相手に上がられると、相手の得点が2倍になります。</li>
@@ -50,7 +50,7 @@
   <section id="s-game" class="screen">
     <header class="topbar">
       <div id="score" class="score"></div>
-      <span class="top-btns"><button id="btn-help" class="btn tiny">❓ 遊び方</button> <button id="btn-quit" class="btn tiny">やめる</button></span>
+      <span class="top-btns"><button id="btn-help" class="btn tiny">遊び方</button> <button id="btn-quit" class="btn tiny">やめる</button></span>
     </header>
 
     <div class="side cpu">
@@ -60,7 +60,7 @@
 
     <div class="table">
       <div class="table-head">
-        <span>🔥 場の炎上案件</span>
+        <span>場の炎上案件</span>
         <span class="head-right"><span id="timer" class="timer" hidden></span> <span id="stock" class="badge"></span></span>
       </div>
       <div id="sets" class="sets"></div>
@@ -70,7 +70,7 @@
     </div>
 
     <div class="side me">
-      <div class="side-head"><span class="who">🧑‍🚒 あなた<span id="koi-me" class="koi-flag" hidden>こいこい中</span></span></div>
+      <div class="side-head"><span class="who">あなた<span id="koi-me" class="koi-flag" hidden>こいこい中</span></span></div>
       <div class="hand-head">消火した案件</div>
       <div id="my-cap" class="cap"></div>
       <div class="hand-head">役の進み具合</div>

@@ -22,16 +22,16 @@
   const MAX_PER_FIELD = 4;      // 1局に入る同じ分野の案件の上限
   const RANKS = [3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2]; // 残りは小(1)
   const FIELDS = {
-    K: { name: '基礎理論', color: '#a394ff', cat: 'T' },
-    H: { name: 'ハードウェア', color: '#6db3ff', cat: 'T' },
-    Y: { name: 'システム', color: '#4fd0dd', cat: 'T' },
-    D: { name: 'データベース', color: '#4bd39a', cat: 'T' },
-    N: { name: 'ネットワーク', color: '#a6d957', cat: 'T' },
-    C: { name: 'セキュリティ', color: '#f4cc4d', cat: 'T' },
-    V: { name: '開発技術', color: '#f7a35c', cat: 'T' },
-    M: { name: 'マネジメント', color: '#f37f7c', cat: 'M' },
-    G: { name: '経営戦略', color: '#ea86cb', cat: 'S' },
-    L: { name: '企業と法務', color: '#c8b499', cat: 'S' },
+    K: { name: '基礎理論', color: '#6b5b95', cat: 'T' },
+    H: { name: 'ハードウェア', color: '#3d6a9c', cat: 'T' },
+    Y: { name: 'システム', color: '#2b8388', cat: 'T' },
+    D: { name: 'データベース', color: '#3c8a5c', cat: 'T' },
+    N: { name: 'ネットワーク', color: '#73882c', cat: 'T' },
+    C: { name: 'セキュリティ', color: '#b0841a', cat: 'T' },
+    V: { name: '開発技術', color: '#bf6628', cat: 'T' },
+    M: { name: 'マネジメント', color: '#b0463d', cat: 'M' },
+    G: { name: '経営戦略', color: '#a1477b', cat: 'S' },
+    L: { name: '企業と法務', color: '#786853', cat: 'S' },
   };
   const FKEYS = Object.keys(FIELDS);
   const LEVELS = [
@@ -40,9 +40,9 @@
     { name: 'ベテラン', p: 0.85 },
   ];
   const YAKU_HELP = [
-    ['火消し名人', '大炎上🔥🔥🔥を2件（以降1件ごとに+3点）', '5点〜'],
-    ['現場の要', '中規模🔥🔥を3件（以降1件ごとに+1点）', '3点〜'],
-    ['地道な保守', '小規模🔥を4件（以降1件ごとに+1点）', '3点〜'],
+    ['火消し名人', '大炎上<i class="hi"></i><i class="hi"></i><i class="hi"></i>を2件（以降1件ごとに+3点）', '5点〜'],
+    ['現場の要', '中規模<i class="hi"></i><i class="hi"></i>を3件（以降1件ごとに+1点）', '3点〜'],
+    ['地道な保守', '小規模<i class="hi"></i>を4件（以降1件ごとに+1点）', '3点〜'],
     ['特定役（局ごとに3組）', '同じ帯の付いた案件5件のうち3件（4件で7点、5件すべてで10点）', '5点〜'],
     ['三方よし', '技術系・マネジメント・経営系の案件を各1件', '3点'],
     ['連続消火', '1局の中で3回連続で消火成功（5回連続で4点）', '2点〜'],
@@ -52,7 +52,7 @@
   // ks は data/pairs.js のキーワード(k)。1つのキーワードは1つの組にだけ入れること。
   const SET_COUNT = 3, SET_SIZE = 5, SET_NEED = 3;
   const SET_PTS = [5, 7, 10];                       // 3件・4件・5件そろえたときの点
-  const RIBBONS = ['#e5484d', '#3b82f6', '#a855f7']; // 帯の色(紅・藍・紫)
+  const RIBBONS = ['#b3262b', '#1f4e8c', '#6a3d8f']; // 帯の色(紅・藍・紫)
   const SETS = [
     { name: '攻めの手口', ks: ['SQLインジェクション', 'ドライブバイダウンロード', 'DNSキャッシュポイズニング', 'パスワードリスト攻撃', 'ブルートフォース攻撃', 'ディレクトリトラバーサル', 'SEOポイズニング', 'バックドア'] },
     { name: '守りの盾', ks: ['WAF', '2要素認証', 'CSIRT', 'SIEM', 'ハニーポット', 'CAPTCHA', 'ディジタル署名', 'SPF', 'セキュアブート'] },
@@ -320,12 +320,12 @@
       <li><b>手札のキーワードを1枚クリック。</b><br><span class="muted">キーワードの上に小さく書かれた分野名がヒントです。</span></li>
       <li><b>そのキーワードで解決できると思う案件をクリック。</b><br>
         <span class="ok">合っていれば消火成功</span> → その案件があなたのものになります。<br>
-        <span class="ng">違っていれば延焼</span> → 案件の🔥が1つ増え、キーワードは山に戻ります。</li>
-      <li>手札に合うキーワードがないときは、<b>「引き直す」</b>で1枚入れ替えて番を終えます。${TURN_SEC}秒以内に出せないとパスになります。<br><span class="muted">困ったら<b>「💡 ヒント」</b>。いま出せる手札が光ります（1局に${HINTS}回まで）。</span></li>
+        <span class="ng">違っていれば延焼</span> → 案件の火の印<i class="hi"></i>が1つ増え、キーワードは山に戻ります。</li>
+      <li>手札に合うキーワードがないときは、<b>「引き直す」</b>で1枚入れ替えて番を終えます。${TURN_SEC}秒以内に出せないとパスになります。<br><span class="muted">困ったら<b>「ヒント」</b>。いま出せる手札が光ります（1局に${HINTS}回まで）。</span></li>
       <li><b>帯の付いた案件</b>は「特定役」の札です。同じ帯を${SET_NEED}件そろえると高得点。その局の特定役は場の上に出ています。</li>
       <li>取った案件が<b>役</b>の形になると点が入るチャンス。「上がる」か、もっと高い点を狙って<b>「こいこい」</b>（続行）かを選びます。</li>
     </ol>
-    <p>先に <b>${TARGET}点</b> 取った方の勝ち。相手も同じ場の案件を狙ってくるので、🔥の多い案件は早い者勝ちです。</p>
+    <p>先に <b>${TARGET}点</b> 取った方の勝ち。相手も同じ場の案件を狙ってくるので、火の印<i class="hi"></i>の多い案件は早い者勝ちです。</p>
   </div>`;
   const showHelp = () => dialog('遊び方', HELP_HTML, ['わかった']);
 
@@ -336,9 +336,9 @@
     const mark = (b) => (b ? '○' : '×');
     const teams = FKEYS.filter((f) => cs.filter((c) => c.p.f === f).length >= 2).length;
     const items = [
-      ['火消し名人', `🔥🔥🔥 ${n(3)}/2件`, n(3) >= 2],
-      ['現場の要', `🔥🔥 ${n(2)}/3件`, n(2) >= 3],
-      ['地道な保守', `🔥 ${n(1)}/4件`, n(1) >= 4],
+      ['火消し名人', `<i class="hi"></i><i class="hi"></i><i class="hi"></i> ${n(3)}/2件`, n(3) >= 2],
+      ['現場の要', `<i class="hi"></i><i class="hi"></i> ${n(2)}/3件`, n(2) >= 3],
+      ['地道な保守', `<i class="hi"></i> ${n(1)}/4件`, n(1) >= 4],
       ...R.sets.map((s, i) => {
         const m = cs.filter((c) => c.set === i).length;
         return [s.name, `帯の案件 ${m}/${SET_NEED}件`, m >= SET_NEED, s.color];
@@ -360,7 +360,7 @@
     stopTimer();
     let left = sec;
     const el = $('#timer');
-    const show = () => { el.hidden = false; el.textContent = '⏱ 残り ' + left + '秒'; el.classList.toggle('hurry', left <= 10); };
+    const show = () => { el.hidden = false; el.textContent = '残り ' + left + '秒'; el.classList.toggle('hurry', left <= 10); };
     show();
     timerId = setInterval(() => {
       if (!net && (!$('#dlg').hidden || !$('#q-modal').hidden)) return;   // 説明や過去問を開いている間は止める(ネット対戦では止めない)
@@ -406,7 +406,7 @@
     for (let i = 0; i < 16; i++) {
       const d = document.createElement('span');
       d.className = 'drop';
-      d.textContent = '💧';
+      d.textContent = '';
       d.style.left = r.left + r.width / 2 + 'px';
       d.style.top = r.top + r.height / 2 + 'px';
       const a = (Math.PI * 2 * i) / 16, dist = 70 + Math.random() * 70;
@@ -437,7 +437,7 @@
   async function celebrate(p, kw, target) {
     const el = caseEl(target.p.k);
     if (el) { el.classList.add('doused'); splash(el.getBoundingClientRect()); }
-    const b = banner(p === 0 ? '🧯 消火成功！' : '相手が消火！', '「' + kw.k + '」', p === 0 ? 'ok' : 'cpu', p === 0 ? 1100 : 900);
+    const b = banner(p === 0 ? '消火成功！' : '相手が消火！', '「' + kw.k + '」', p === 0 ? 'ok' : 'cpu', p === 0 ? 1100 : 900);
     await sleep(480);
     await flyCase(el, p);
     await b;
@@ -464,7 +464,7 @@
   }
 
   // ---- 描画 ----
-  const fire = (r) => '🔥'.repeat(r);
+  const fire = (r) => '<i class="hi"></i>'.repeat(r);
   function caseHtml(c, cls) {
     const f = FIELDS[c.p.f];
     return `<button class="pcard r${c.rank} ${cls || ''}" data-k="${esc(c.p.k)}" style="--fc:${f.color}">
@@ -485,7 +485,7 @@
     $('#score').innerHTML = `<span>第${G.round}局</span>
       <span class="pt" id="pt0">あなた <b>${G.score[0]}</b> / ${TARGET}</span>
       <span class="pt" id="pt1">相手 <b>${G.score[1]}</b> / ${TARGET}</span>`;
-    $('#opp-label').textContent = net ? '🧑‍💻 相手（ネット対戦）' : '🤖 相手（' + LEVELS[save.level].name + '）';
+    $('#opp-label').textContent = net ? '相手（ネット対戦）' : '相手（' + LEVELS[save.level].name + '）';
     $('#cpu-hand').textContent = '手札 ' + R.hand[1].length + '枚';
     $('#stock').textContent = `これから起きる案件 ${R.cstock.length}件`;
     $('#sets').innerHTML = '<span class="sets-head">この局の特定役（同じ帯を' + SET_NEED + '件）</span>' +
@@ -507,7 +507,7 @@
       || '<span class="none">手札なし</span>';
     $('#msg').innerHTML = '<span>' + esc(R.msg) + '</span>' +
       (pending ? `<button class="btn tiny swap-btn">${sel ? '合う案件がない → この札を引き直す' : '出せる札がない → パス'}</button>` +
-        `<button class="btn tiny hint-btn" ${R.hints > 0 && !pending.hint ? '' : 'disabled'}>💡 ヒント（残り${R.hints}回）</button>` : '');
+        `<button class="btn tiny hint-btn" ${R.hints > 0 && !pending.hint ? '' : 'disabled'}>ヒント（残り${R.hints}回）</button>` : '');
     $('#steps').innerHTML = (R.turn === 1 ? '<em>相手の番</em>' : R.turn === 0 ? '<em>あなたの番</em>' : '') +
       STEPS.map((s, i) => `<span class="${R.turn === 0 && R.step === i + 1 ? 'on' : ''}">${i + 1}. ${s}</span>`).join('<i>›</i>');
     $('#my-yaku').innerHTML = progressHtml();
@@ -535,8 +535,8 @@
       pending.hint = true;
       const onField = new Set(R.field.map((c) => c.p.k));
       const n = R.hand[0].filter((p) => onField.has(p.k)).length;
-      say(n ? `💡 ヒント：光っている${n}枚が、いま場の案件に出せるキーワードです。`
-            : '💡 ヒント：いま出せるキーワードは手札にありません。引き直しましょう。');
+      say(n ? `ヒント：光っている${n}枚が、いま場の案件に出せるキーワードです。`
+            : 'ヒント：いま出せるキーワードは手札にありません。引き直しましょう。');
       return;
     }
     if (!e.target.closest('.swap-btn') || !pending) return;
@@ -593,15 +593,15 @@
         R.justCap = target.p.k;
         R.streak[p]++;
         R.maxStreak[p] = Math.max(R.maxStreak[p], R.streak[p]);
-        say(`🧯 消火成功！ ${who}は「${kw.k}」で案件を解決しました。`);
+        say(`消火成功！ ${who}は「${kw.k}」で案件を解決しました。`);
       } else {
         target.rank = Math.min(3, target.rank + 1);
         R.kstock.unshift(kw);
         R.streak[p] = 0;
         if (p === 0) R.missed.add(target.p);
         R.flash = target.p.k;
-        banner('💥 延焼！', '「' + kw.k + '」では消えない… 火が大きくなった', 'ng', 1000);
-        say(`💥 延焼！ 「${kw.k}」では解決できず、火が大きくなりました。`);
+        banner('延焼！', '「' + kw.k + '」では消えない… 火が大きくなった', 'ng', 1000);
+        say(`延焼！ 「${kw.k}」では解決できず、火が大きくなりました。`);
       }
       await sleep(ok ? 700 : 1400);
       R.justCap = null;
@@ -682,7 +682,7 @@
       });
       stopTimer();
       if (g !== G) return false;
-      if (timedOut) { await banner('⏰ 時間切れ', 'パスになります', 'ng', 900); if (g !== G) return false; }
+      if (timedOut) { await banner('時間切れ', 'パスになります', 'ng', 900); if (g !== G) return false; }
       if (g !== G) return false;
       if (net) net.send({ t: 'move', kw: r.kw || null, target: r.target || null, timeout: timedOut });
       kw = r.kw ? R.hand[0].find((x) => x.k === r.kw) : null;
@@ -691,7 +691,7 @@
       say('相手の番です。相手が考えています…');
       const m = await net.recv('move');
       if (g !== G) return false;
-      if (m.timeout) { await banner('⏰ 相手は時間切れ', 'パスになります', 'cpu', 900); if (g !== G) return false; }
+      if (m.timeout) { await banner('相手は時間切れ', 'パスになります', 'cpu', 900); if (g !== G) return false; }
       kw = m.kw ? R.hand[1].find((x) => x.k === m.kw) || null : null;
       target = kw && m.target ? R.field.find((c) => c.p.k === m.target) || null : null;
     } else {
@@ -787,7 +787,7 @@
         const base = yakuTotal(ys);
         const dbl = R.koi[1 - winner];
         const pts = base * (dbl ? 2 : 1);
-        banner(winner === 0 ? '🎉 上がり！' : '相手の上がり…', pts + '点', winner === 0 ? 'ok' : 'cpu', 1000);
+        banner(winner === 0 ? '上がり！' : '相手の上がり…', pts + '点', winner === 0 ? 'ok' : 'cpu', 1000);
         await sleep(1200);
         if (g !== G) return;
         G.first = 1 - winner;   // 負けた側が次の局の先手
@@ -803,7 +803,7 @@
         if (over) {
           if (winner === 0) save.wins++; else save.losses++;
           persist();
-          const i = await dialog(winner === 0 ? '🎉 勝利！ 現場は鎮火しました' : '💦 敗北… 現場はまだ燃えている',
+          const i = await dialog(winner === 0 ? '勝利！ 現場は鎮火しました' : '敗北… 現場はまだ燃えている',
             `<p>${G.score[0]} 対 ${G.score[1]}（${G.round}局）</p><p class="muted small">通算 ${save.wins}勝 ${save.losses}敗</p>`,
             net ? ['タイトルへ'] : ['もう一度対戦', 'タイトルへ']);
           if (g !== G) return;
