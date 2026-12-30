@@ -16,7 +16,8 @@
   // ---- ゲームの設定(調整しやすいようにここへ集約) ----
   const TARGET = 20;            // 先取する点数
   const HINTS = 2;              // 1局に使える「出せる手札のヒント」の回数
-  const TURN_SEC = 60;         // 自分の番の持ち時間(秒)。過ぎるとパス
+  const REVIEW_SEC = 60;        // ネット対戦で、局の結果を確認できる時間(秒)。過ぎると自動で次へ進む
+  const TURN_SEC = 60;        // 自分の番の持ち時間(秒)。過ぎるとパス
   const ROUND_PAIRS = 24;       // 1局で使う案件の数
   const HAND = 7, FIELD = 8;    // 手札・場の枚数
   const MAX_PER_FIELD = 4;      // 1局に入る同じ分野の案件の上限
@@ -97,7 +98,10 @@
   }
 
   // ---- 汎用ダイアログ ----
-  function dialog(title, bodyHtml, buttons) {
+  // autoSec を渡すと、その秒数で最初のボタンを自動的に押す(残り秒数をボタンに表示)
+  let dlgTimer = null;
+  function dialog(title, bodyHtml, buttons, autoSec) {
+    clearInterval(dlgTimer);
     return new Promise((resolve) => {
       $('#dlg-title').textContent = title;
       $('#dlg-body').innerHTML = bodyHtml;
@@ -107,9 +111,19 @@
         const el = document.createElement('button');
         el.className = 'btn' + (i === 0 ? ' primary' : '');
         el.textContent = b;
-        el.onclick = () => { $('#dlg').hidden = true; resolve(i); };
+        el.onclick = () => { clearInterval(dlgTimer); $('#dlg').hidden = true; resolve(i); };
         box.appendChild(el);
       });
+      if (autoSec) {
+        let left = autoSec;
+        const first = box.firstChild;
+        const label = () => { first.textContent = buttons[0] + '（' + left + '秒）'; };
+        label();
+        dlgTimer = setInterval(() => {
+          left--;
+          if (left <= 0) first.click(); else label();
+        }, 1000);
+      }
       $('#dlg').hidden = false;
       box.firstChild.focus();
     });
@@ -789,7 +803,7 @@
       if (net !== n || g !== G) return;
       el = document.createElement('div');
       el.className = 'banner cpu';
-      el.innerHTML = '<div class="b-main">相手が結果を確認中…</div><div class="b-sub">しばらくお待ちください</div>';
+      el.innerHTML = '<div class="b-main">相手が結果を確認中…</div><div class="b-sub">最長' + REVIEW_SEC + '秒で次へ進みます</div>';
       document.body.appendChild(el);
       say('相手が結果を確認しています。しばらくお待ちください…');
     }, 250);
@@ -833,7 +847,7 @@
       R.turn = -1; pending = null;
       if (winner < 0) {
         say('どちらも上がれないまま、この局は終わりました。');
-        await dialog('引き分け', '<p>この局は無得点です。</p>' + lossHtml(), ['次の局へ']);
+        await dialog('引き分け', '<p>この局は無得点です。</p>' + lossHtml(), ['次の局へ'], net ? REVIEW_SEC : 0);
         if (!(await waitReady(g))) return;
         G.first = 1 - G.first;
       } else {
@@ -850,7 +864,7 @@
         await dialog(winner === 0 ? 'あなたの上がり！' : '相手の上がり…', yakuList(ys) +
           `<div class="total">${dbl ? base + '点 × 2（こいこい返し）＝ ' : ''}${pts}点</div>
            ` + lossHtml(),
-          [over ? '得点を受け取る' : '得点を受け取って次の局へ']);
+          [over ? '得点を受け取る' : '得点を受け取って次の局へ'], net ? REVIEW_SEC : 0);
         if (g !== G) return;
         if (!(await waitReady(g))) return;
         await addPoints(winner, pts);
