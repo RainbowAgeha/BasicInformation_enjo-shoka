@@ -17,7 +17,8 @@
   const TARGET = 20;            // 先取する点数
   const HINTS = 2;              // 1局に使える「出せる手札のヒント」の回数
   const REVIEW_SEC = 60;        // ネット対戦で、局の結果を確認できる時間(秒)。過ぎると自動で次へ進む
-  const TURN_SEC = 60;        // 自分の番の持ち時間(秒)。過ぎるとパス
+  const YAKU_SEC = 60;          // ネット対戦で、役ができた時に「上がる/こいこい」を選べる時間(秒)。過ぎると「上がる」
+  const TURN_SEC = 60;       // 自分の番の持ち時間(秒)。過ぎるとパス
   const ROUND_PAIRS = 24;       // 1局で使う案件の数
   const HAND = 7, FIELD = 8;    // 手札・場の枚数
   const MAX_PER_FIELD = 4;      // 1局に入る同じ分野の案件の上限
@@ -677,10 +678,13 @@
     const last = R.field.length === 0 && R.cstock.length === 0;
     if (p === 0) {
       if (last) return true;
+      const g0 = G;
       const i = await dialog('役ができました！', yakuList(ys) +
         `<div class="total">いま上がると ${tot * (dbl ? 2 : 1)}点${dbl ? '（相手がこいこい中なので2倍）' : ''}</div>
-         <p class="muted small">「こいこい」と宣言して続ければ、もっと高い点を狙えます。ただし先に相手に上がられると、あなたは0点・相手は2倍です。</p>`,
-        ['上がる', 'こいこい！']);
+         <p class="muted small">「こいこい」と宣言して続ければ、もっと高い点を狙えます。ただし先に相手に上がられると、あなたは0点・相手は2倍です。</p>` +
+        (net ? `<p class="muted small">${YAKU_SEC}秒以内に選ばないと、自動的に「上がる」になります。</p>` : ''),
+        ['上がる', 'こいこい！'], net ? YAKU_SEC : 0);
+      if (g0 !== G) return false;
       if (net) net.send({ t: 'yaku', stop: i === 0 });
       if (i === 0) return true;
       R.koi[0] = true;
